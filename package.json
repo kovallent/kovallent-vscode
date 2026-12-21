@@ -1,7 +1,7 @@
 {
   "name": "kv-cli-vscode",
   "displayName": "Kovallent",
-  "description": "Shows kov findings (missing contract parameters, hardcoded credentials, pinned infrastructure, naming rules) as editor diagnostics. Runs the kov you installed; never downloads one. No network, no telemetry.",
+  "description": "Shows Kovallent findings (missing contract parameters, hardcoded credentials, pinned infrastructure, naming rules) as editor diagnostics. Runs the kov command you installed; never downloads one. No network, no telemetry.",
   "version": "0.2.0",
   "publisher": "kovallent",
   "license": "MIT",
