@@ -1,4 +1,4 @@
-# Pipeline settings. Credentials come from the environment, so kv-cli's
+# Pipeline settings. Credentials come from the environment, so kov's
 # credential scan finds nothing here.
 pipeline:
   name: nightly_orders

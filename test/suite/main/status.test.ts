@@ -7,14 +7,14 @@ suite("Status bar", () => {
   teardown(async () => dismissAll(await api()));
 
   const cases: Array<[string, string, string]> = [
-    ["deploy.py", "fail", "kv-cli: 13 errors, 6 warnings"],
-    ["compliant.py", "pass", "kv-cli: clean (3 enforced)"],
-    ["dbt_model.py", "nothing-enforced", "kv-cli: nothing enforced"],
-    ["config/pipeline.yml", "credentials-only-yaml", "kv-cli: credentials only"],
-    ["orders_job.py", "warnings", "kv-cli: 2 warnings"],
-    ["dbt/models/session.sql", "sql-model", "kv-cli: 2 warnings"],
-    ["broken.py", "syntax-error", "$(warning) kv-cli: skipped (syntax_error)"],
-    ["dbt/models/unparsed.sql", "sql-not-parsed", "$(warning) kv-cli: skipped (sql_not_parsed)"],
+    ["deploy.py", "fail", "kov: 13 errors, 6 warnings"],
+    ["compliant.py", "pass", "kov: clean (3 enforced)"],
+    ["dbt_model.py", "nothing-enforced", "kov: nothing enforced"],
+    ["config/pipeline.yml", "credentials-only-yaml", "kov: credentials only"],
+    ["orders_job.py", "warnings", "kov: 2 warnings"],
+    ["dbt/models/session.sql", "sql-model", "kov: 2 warnings"],
+    ["broken.py", "syntax-error", "$(warning) kov: skipped (syntax_error)"],
+    ["dbt/models/unparsed.sql", "sql-not-parsed", "$(warning) kov: skipped (sql_not_parsed)"],
   ];
 
   for (const [rel, recording, expected] of cases) {
@@ -47,7 +47,7 @@ suite("Status bar", () => {
     await vscode.commands.executeCommand(command.command, ...(command.arguments ?? []));
   });
 
-  test("the item hides for a file kv-cli does not scan", async () => {
+  test("the item hides for a file kov does not scan", async () => {
     const a = await api();
     const doc = await vscode.workspace.openTextDocument({ language: "markdown", content: "# notes" });
     await vscode.window.showTextDocument(doc);

@@ -28,7 +28,7 @@ function sha1(text: string): string {
   return crypto.createHash("sha1").update(text).digest("hex");
 }
 
-/** The fake kv-cli's audits of `rel`, in order. */
+/** The fake kov's audits of `rel`, in order. */
 function auditsOf(rel: string) {
   return starts().filter((c) => c.args[0] === "audit" && c.args.includes(rel));
 }
@@ -48,8 +48,8 @@ async function saveOnFakeClock(a: TestApi, editor: vscode.TextEditor, clock: Fak
     () => a.controller.auditDue(doc.uri) === due,
   );
   // The debounce itself: an earlier save's timer is gone, not just outrun.
-  // (Counting kv-cli runs alone can't show this: a superseded run is killed,
-  // often before the fake kv-cli logs anything.)
+  // (Counting kov runs alone can't show this: a superseded run is killed,
+  // often before the fake kov logs anything.)
   assert.strictEqual(clock.pending, 1, "one timer waits, for the last save");
   return text;
 }
@@ -87,7 +87,7 @@ async function restore(a: TestApi, rel: string, doc: vscode.TextDocument): Promi
 }
 
 function kvDiagnostics(uri: vscode.Uri): vscode.Diagnostic[] {
-  return vscode.languages.getDiagnostics(uri).filter((d) => d.source === "kv-cli");
+  return vscode.languages.getDiagnostics(uri).filter((d) => d.source === "kov");
 }
 
 function codeOf(d: vscode.Diagnostic): { value: string; target?: string } {
@@ -123,12 +123,12 @@ suite("Diagnostics", () => {
       );
       assert.deepStrictEqual(codeOf(d), {
         value: f.code,
-        target: `https://github.com/kovallent/kv-cli/blob/v0.14.0/docs/rules/${f.code}.md`,
+        target: `https://github.com/kovallent/kovallent/blob/v0.14.0/docs/rules/${f.code}.md`,
       });
     });
   });
 
-  test("KV002 details are shown exactly as redacted by kv-cli", async () => {
+  test("KV002 details are shown exactly as redacted by kov", async () => {
     const a = await api();
     const editor = await audited(a, "deploy.py");
     const kv002 = kvDiagnostics(editor.document.uri).filter((d) => codeOf(d).value === "KV002");
@@ -168,9 +168,9 @@ suite("Diagnostics", () => {
       const [d] = diagnostics;
       assert.strictEqual(d.severity, vscode.DiagnosticSeverity.Information);
       assert.strictEqual(d.range.start.line, 0);
-      assert.strictEqual(d.message.split("\n")[0], `kv-cli did not fully check this file: ${reason}`);
+      assert.strictEqual(d.message.split("\n")[0], `kov did not fully check this file: ${reason}`);
       // Never shown as clean.
-      await statusReads(a, `$(warning) kv-cli: skipped (${reason})`);
+      await statusReads(a, `$(warning) kov: skipped (${reason})`);
     });
   }
 
@@ -188,7 +188,7 @@ suite("Diagnostics", () => {
 
   // The debounce, on a fake clock: the test decides how far apart saves are,
   // so nothing depends on how fast the machine runs.
-  test("three saves 100 ms apart run kv-cli once, on the last save's content", async () => {
+  test("three saves 100 ms apart run kov once, on the last save's content", async () => {
     const a = await api();
     const editor = await audited(a, "compliant.py");
     const original = editor.document.getText();
@@ -207,14 +207,14 @@ suite("Diagnostics", () => {
         await waitFor("the debounced audit to finish", () => auditsOf("compliant.py").length > 0 && a.controller.idle);
         const runs = auditsOf("compliant.py");
         assert.strictEqual(runs.length, 1, "one run for three saves");
-        assert.strictEqual(runs[0].targetSha, sha1(last), "kv-cli read the last save's content");
+        assert.strictEqual(runs[0].targetSha, sha1(last), "kov read the last save's content");
       });
     } finally {
       await restore(a, "compliant.py", editor.document);
     }
   });
 
-  test("two saves 400 ms apart run kv-cli twice", async () => {
+  test("two saves 400 ms apart run kov twice", async () => {
     const a = await api();
     const editor = await audited(a, "compliant.py");
     const original = editor.document.getText();
@@ -238,7 +238,7 @@ suite("Diagnostics", () => {
   });
 
   // On real timers, with no assertion about time.
-  test("a save runs kv-cli exactly once", async () => {
+  test("a save runs kov exactly once", async () => {
     const a = await api();
     const editor = await audited(a, "compliant.py");
     const original = editor.document.getText();

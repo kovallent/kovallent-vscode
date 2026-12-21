@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
 import type { Finding, SkippedFile } from "./payload";
 
-export const SOURCE = "kv-cli";
-export const COULD_NOT_AUDIT = "kv-cli could not audit this file";
+export const SOURCE = "kov";
+export const COULD_NOT_AUDIT = "kov could not audit this file";
 
 /** Line text by zero-based index; undefined past the end of the file. */
 export type LineReader = (index: number) => string | undefined;
@@ -13,7 +13,7 @@ export function linesOf(text: string): LineReader {
 }
 
 /**
- * kv-cli reports a line, not a column, so a diagnostic covers the line from
+ * kov reports a line, not a column, so a diagnostic covers the line from
  * its first to its last non-whitespace character. The line is read only to
  * find those two columns; nothing on it is shown.
  */
@@ -31,11 +31,11 @@ export function ruleUrl(code: string, toolVersion: string): vscode.Uri | undefin
   if (!/^KV\d{3}$/.test(code)) {
     return undefined;
   }
-  return vscode.Uri.parse(`https://github.com/kovallent/kv-cli/blob/v${toolVersion}/docs/rules/${code}.md`);
+  return vscode.Uri.parse(`https://github.com/kovallent/kovallent/blob/v${toolVersion}/docs/rules/${code}.md`);
 }
 
 /**
- * One diagnostic per finding. Severity, message and detail are shown as kv-cli
+ * One diagnostic per finding. Severity, message and detail are shown as kov
  * emitted them; KV002 details are already redacted and are not touched.
  */
 export function findingDiagnostic(f: Finding, read: LineReader, toolVersion: string): vscode.Diagnostic {
@@ -51,9 +51,9 @@ export function findingDiagnostic(f: Finding, read: LineReader, toolVersion: str
   return d;
 }
 
-/** A file kv-cli did not fully analyse is never shown as clean. */
+/** A file kov did not fully analyse is never shown as clean. */
 export function skippedDiagnostic(s: SkippedFile, read: LineReader): vscode.Diagnostic {
-  const message = `kv-cli did not fully check this file: ${s.reason}` + (s.detail ? `\n${s.detail}` : "");
+  const message = `kov did not fully check this file: ${s.reason}` + (s.detail ? `\n${s.detail}` : "");
   const d = new vscode.Diagnostic(lineRange(1, read), message, vscode.DiagnosticSeverity.Information);
   d.source = SOURCE;
   d.code = s.reason;
@@ -71,7 +71,7 @@ export function couldNotAuditDiagnostic(reason: string, read: LineReader): vscod
   return d;
 }
 
-/** The KV codes that `kv-cli fix` can rewrite. KV003 and KV004 never are. */
+/** The KV codes that `kov fix` can rewrite. KV003 and KV004 never are. */
 export const FIXABLE_CODES = new Set(["KV001", "KV002"]);
 
 export function diagnosticCode(d: vscode.Diagnostic): string | undefined {

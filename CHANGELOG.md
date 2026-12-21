@@ -1,8 +1,21 @@
 # Changelog
 
-This extension is versioned on its own, independent of kv-cli. It needs
-kv-cli **0.9.0 or later** installed; with kv-cli older than 0.14.0, dbt SQL
-models are not checked.
+This extension is versioned on its own, independent of kov (kv-cli before
+0.18.0). It needs kov **0.9.0 or later** installed; with a version older than
+0.14.0, dbt SQL models are not checked.
+
+## [0.2.0]
+
+kv-cli is now kov (package `kovallent`).
+
+- **Runs `kov`.** With `kovallent.path` unset, the extension looks for `kov`
+  on `PATH`, then for `kv-cli`, so an install from before the rename still
+  runs.
+- **Says kov everywhere:** diagnostics' source is `kov`, the status bar reads
+  `kov: ...`, and the install button copies `pip install kovallent`.
+- **The display name is Kovallent.** The extension ID stays
+  `kovallent.kv-cli-vscode`, so installed copies keep updating. The repository
+  is `kovallent/kovallent-vscode`.
 
 ## [0.1.5]
 

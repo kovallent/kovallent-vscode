@@ -2,7 +2,7 @@ export interface Version {
   major: number;
   minor: number;
   patch: number;
-  /** As kv-cli printed it, e.g. `0.14.0`. */
+  /** As kov printed it, e.g. `0.14.0`. */
   text: string;
 }
 
@@ -11,7 +11,7 @@ export const MIN_VERSION = parseVersion("0.9.0")!;
 /** The first release that reads dbt SQL models. */
 export const SQL_VERSION = parseVersion("0.14.0")!;
 
-/** Reads `kv-cli 0.14.0` (or a bare `0.14.0`) as printed by `--version`. */
+/** Reads `kov 0.14.0` (or a bare `0.14.0`) as printed by `--version`. */
 export function parseVersion(output: string): Version | undefined {
   const m = /(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?/.exec(output);
   if (!m) {

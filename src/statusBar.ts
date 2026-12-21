@@ -12,7 +12,7 @@ export class StatusBar implements vscode.Disposable {
   private readonly subscriptions: vscode.Disposable[] = [];
 
   constructor(private readonly controller: Controller) {
-    this.item.name = "kv-cli";
+    this.item.name = "kov";
     this.subscriptions.push(
       controller.onDidChange(() => this.update()),
       vscode.window.onDidChangeActiveTextEditor(() => this.update()),
@@ -44,7 +44,7 @@ export class StatusBar implements vscode.Disposable {
     }
     const b = this.controller.binary;
     if (b.kind === "missing" || b.kind === "tooOld" || b.kind === "broken") {
-      this.item.text = b.kind === "missing" ? "$(warning) kv-cli: not found" : b.kind === "tooOld" ? `$(warning) kv-cli ${b.version.text}: too old` : "$(warning) kv-cli: not working";
+      this.item.text = b.kind === "missing" ? "$(warning) kov: not found" : b.kind === "tooOld" ? `$(warning) kov ${b.version.text}: too old` : "$(warning) kov: not working";
       this.item.tooltip = "Click for details.";
       this.item.command = SHOW_SETUP_PROBLEM;
       this.show();

@@ -1,5 +1,5 @@
 """Warnings only: a pinned bucket (KV003) and a function name that breaks the
-contract's naming rule (KV004). `kv-cli fix` rewrites neither."""
+contract's naming rule (KV004). `kov fix` rewrites neither."""
 
 import os
 

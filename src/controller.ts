@@ -19,12 +19,12 @@ import type { Ui } from "./ui";
 import { isAtLeast, MIN_VERSION, parseVersion, SQL_VERSION, type Version } from "./version";
 
 export const SAVE_DEBOUNCE_MS = 300;
-export const INSTALL_URL = "https://github.com/kovallent/kv-cli#quickstart";
-export const PIP_INSTALL = "pip install kv-cli";
+export const INSTALL_URL = "https://github.com/kovallent/kovallent#quickstart";
+export const PIP_INSTALL = "pip install kovallent";
 export const COPY_PIP_BUTTON = `Copy "${PIP_INSTALL}"`;
 export const OPEN_INSTALL_BUTTON = "Open install guide";
 export const APPLY_FIX_BUTTON = "Apply fix";
-export const PREVIEW_SCHEME = "kv-cli-fix";
+export const PREVIEW_SCHEME = "kov-fix";
 
 export type BinaryState =
   | { kind: "checking" }
@@ -47,13 +47,13 @@ interface Target {
 }
 
 /**
- * Runs kv-cli and turns its JSON payload into diagnostics and per-file state.
- * kv-cli's exit codes are handled one by one: 0 and 1 carry a payload, 2 is
+ * Runs kov and turns its JSON payload into diagnostics and per-file state.
+ * kov's exit codes are handled one by one: 0 and 1 carry a payload, 2 is
  * a tool error, and 3 (contract drift, which needs `--expect-contract`, never
  * passed here) is treated as a tool error too.
  */
 export class Controller implements vscode.Disposable {
-  readonly diagnostics = vscode.languages.createDiagnosticCollection("kv-cli");
+  readonly diagnostics = vscode.languages.createDiagnosticCollection("kov");
   private readonly states = new Map<string, StoredState>();
   private readonly pending: Debouncer;
   private readonly inflight = new Map<string, { run: Run; startedAt: number }>();
@@ -101,7 +101,7 @@ export class Controller implements vscode.Disposable {
 
   // ---------------------------------------------------------------- binary
 
-  /** Find kv-cli and read its version. Nothing runs until this settles. */
+  /** Find kov and read its version. Nothing runs until this settles. */
   detect(): Promise<void> {
     this.detection = this.doDetect();
     return this.detection;
@@ -114,13 +114,13 @@ export class Controller implements vscode.Disposable {
     if (setting.ignoredWorkspaceValue) {
       this.log(
         `Untrusted workspace: ignoring the workspace-level kovallent.path "${setting.ignoredWorkspaceValue}"; ` +
-          `using ${setting.value ? `"${setting.value}" from user settings` : "kv-cli on PATH"}.`,
+          `using ${setting.value ? `"${setting.value}" from user settings` : "kov on PATH"}.`,
       );
     }
     const resolved = resolveBinary(setting.value);
     if (!resolved.found) {
       this.binaryState = { kind: "missing", looked: resolved.looked, setting };
-      this.log(`kv-cli not found (${resolved.looked}). Nothing will run.`);
+      this.log(`kov not found (${resolved.looked}). Nothing will run.`);
       this.changeEmitter.fire();
       void this.showBinaryProblem();
       return;
@@ -135,7 +135,7 @@ export class Controller implements vscode.Disposable {
       this.binaryState = { kind: "tooOld", path: resolved.path, version };
     } else {
       this.binaryState = { kind: "ready", path: resolved.path, version, setting };
-      this.log(`Using kv-cli ${version.text} at ${resolved.path}`);
+      this.log(`Using kov ${version.text} at ${resolved.path}`);
     }
     this.changeEmitter.fire();
     if (this.binaryState.kind !== "ready") {
@@ -147,14 +147,14 @@ export class Controller implements vscode.Disposable {
         void this.ui.show({
           kind: "info",
           modal: false,
-          text: `kv-cli ${version!.text} is older than 0.14.0, so dbt SQL models won't be checked. Python, notebooks and config files are checked as usual.`,
+          text: `kov ${version!.text} is older than 0.14.0, so dbt SQL models won't be checked. Python, notebooks and config files are checked as usual.`,
           buttons: [],
         });
       }
     }
   }
 
-  /** The one notification for a missing, too old or broken kv-cli. */
+  /** The one notification for a missing, too old or broken kov. */
   async showBinaryProblem(): Promise<void> {
     const b = this.binaryState;
     if (b.kind === "missing") {
@@ -162,7 +162,7 @@ export class Controller implements vscode.Disposable {
       const choice = await this.ui.show({
         kind: "warning",
         modal: false,
-        text: `kv-cli was not found ${where}. The Kovallent extension runs your own kv-cli and never downloads one.`,
+        text: `kov was not found ${where}. The Kovallent extension runs your own kov and never downloads one.`,
         buttons: [COPY_PIP_BUTTON, OPEN_INSTALL_BUTTON],
       });
       if (choice === COPY_PIP_BUTTON) {
@@ -174,15 +174,15 @@ export class Controller implements vscode.Disposable {
       await this.ui.show({
         kind: "error",
         modal: false,
-        text: `kv-cli ${b.version.text} is older than 0.9.0, the first release whose JSON payload lists every file (run.files). Upgrade kv-cli: the Kovallent extension will not run this one.`,
+        text: `kov ${b.version.text} is older than 0.9.0, the first release whose JSON payload lists every file (run.files). Upgrade kov: the Kovallent extension will not run this one.`,
         buttons: [],
       });
     } else if (b.kind === "broken") {
-      await this.ui.show({ kind: "error", modal: false, text: `kv-cli did not run. ${b.message}`, buttons: [] });
+      await this.ui.show({ kind: "error", modal: false, text: `kov did not run. ${b.message}`, buttons: [] });
     }
   }
 
-  /** Forget every result and find kv-cli again, e.g. after kovallent.path changed. */
+  /** Forget every result and find kov again, e.g. after kovallent.path changed. */
   async redetect(): Promise<void> {
     this.pending.cancelAll();
     for (const r of this.inflight.values()) {
@@ -277,7 +277,7 @@ export class Controller implements vscode.Disposable {
   }
 
   private async notifyToolError(message: string): Promise<void> {
-    const choice = await this.ui.showErrorOnce(`kv-cli: ${message}`, ["Show output"]);
+    const choice = await this.ui.showErrorOnce(`kov: ${message}`, ["Show output"]);
     if (choice === "Show output") {
       this.output.show(true);
     }
@@ -332,7 +332,7 @@ export class Controller implements vscode.Disposable {
     this.changeEmitter.fire();
   }
 
-  /** The text kv-cli read, to find each line's first and last non-whitespace character. */
+  /** The text kov read, to find each line's first and last non-whitespace character. */
   private reader(uri: vscode.Uri): LineReader {
     try {
       return linesOf(fs.readFileSync(uri.fsPath, "utf8"));
@@ -342,7 +342,7 @@ export class Controller implements vscode.Disposable {
     }
   }
 
-  /** The workspace folder is the working directory, so kv-cli finds the nearest `.kovallent.yaml` itself. */
+  /** The workspace folder is the working directory, so kov finds the nearest `.kovallent.yaml` itself. */
   private target(uri: vscode.Uri): Target {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     if (folder && folder.uri.scheme === "file") {
@@ -373,13 +373,13 @@ export class Controller implements vscode.Disposable {
     }
     const folders = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === "file");
     if (folders.length === 0) {
-      await this.ui.show({ kind: "info", modal: false, text: "Open a folder to audit a workspace with kv-cli.", buttons: [] });
+      await this.ui.show({ kind: "info", modal: false, text: "Open a folder to audit a workspace with kov.", buttons: [] });
       return;
     }
     this.busy++;
     try {
       await vscode.window.withProgress(
-        { location: vscode.ProgressLocation.Notification, title: "kv-cli: auditing workspace", cancellable: true },
+        { location: vscode.ProgressLocation.Notification, title: "kov: auditing workspace", cancellable: true },
         async (progress, cancel) => {
           for (const folder of folders) {
             if (cancel.isCancellationRequested) {
@@ -405,7 +405,7 @@ export class Controller implements vscode.Disposable {
             const run_ = outcome.payload.run;
             const verdict = outcome.exitCode === 0 ? "PASS" : "FAIL";
             vscode.window.setStatusBarMessage(
-              `kv-cli ${verdict} in ${folder.name}: ${run_.errors} errors, ${run_.warnings} warnings, ` +
+              `kov ${verdict} in ${folder.name}: ${run_.errors} errors, ${run_.warnings} warnings, ` +
                 `${run_.skipped.length} skipped, across ${run_.files_scanned} files`,
               10_000,
             );
@@ -434,8 +434,8 @@ export class Controller implements vscode.Disposable {
   // ------------------------------------------------------------------ fix
 
   /**
-   * Save, run `kv-cli fix --dry-run`, show its output, and only after the user
-   * confirms run `kv-cli fix`. kv-cli writes the file and VS Code reloads it
+   * Save, run `kov fix --dry-run`, show its output, and only after the user
+   * confirms run `kov fix`. kov writes the file and VS Code reloads it
    * from disk: the extension never edits the buffer.
    */
   async fixFile(uri: vscode.Uri): Promise<void> {
@@ -446,7 +446,7 @@ export class Controller implements vscode.Disposable {
     }
     const name = path.basename(uri.fsPath);
     if (!(await saveIfDirty(uri))) {
-      await this.ui.show({ kind: "error", modal: false, text: `Save ${name} before applying kv-cli fix.`, buttons: [] });
+      await this.ui.show({ kind: "error", modal: false, text: `Save ${name} before applying kov fix.`, buttons: [] });
       return;
     }
     const target = this.target(uri);
@@ -465,7 +465,7 @@ export class Controller implements vscode.Disposable {
     }
     const dryOutput = stripAnsi(dryRun.stdout).trimEnd();
     const manual = manualLines(dryOutput);
-    const previewUri = this.previews.put(`${name} - kv-cli fix --dry-run.txt`, dryOutput + "\n");
+    const previewUri = this.previews.put(`${name} - kov fix --dry-run.txt`, dryOutput + "\n");
     await vscode.window.showTextDocument(previewUri, {
       viewColumn: vscode.ViewColumn.Beside,
       preview: true,
@@ -474,20 +474,20 @@ export class Controller implements vscode.Disposable {
 
     const detail = [
       "Nothing has been written yet: the dry run's output is open beside the editor.",
-      "kv-cli writes the file itself, and VS Code reloads it from disk.",
-      ...(manual.length > 0 ? ["", "kv-cli fix leaves these for a person:", ...manual] : []),
+      "kov writes the file itself, and VS Code reloads it from disk.",
+      ...(manual.length > 0 ? ["", "kov fix leaves these for a person:", ...manual] : []),
     ].join("\n");
     const choice = await this.ui.show({
       kind: "warning",
       modal: true,
-      text: `Apply kv-cli fix to ${name}?`,
+      text: `Apply kov fix to ${name}?`,
       detail,
       buttons: [APPLY_FIX_BUTTON],
     });
     await closeTab(previewUri);
     this.previews.delete(previewUri);
     if (choice !== APPLY_FIX_BUTTON) {
-      this.log(`kv-cli fix cancelled for ${name}; nothing was written.`);
+      this.log(`kov fix cancelled for ${name}; nothing was written.`);
       return;
     }
     if (!(await saveIfDirty(uri))) {
@@ -509,11 +509,11 @@ export class Controller implements vscode.Disposable {
     const output = stripAnsi(applied.stdout).trimEnd();
     this.output.appendLine(output);
     const changed = before !== undefined && !before.equals(readBytes(uri.fsPath) ?? Buffer.alloc(0));
-    // kv-cli wrote the file outside the editor, which is not a save: audit it now.
+    // kov wrote the file outside the editor, which is not a save: audit it now.
     this.schedule(uri, 0);
 
     const left = manualLines(output);
-    const summary = changed ? `kv-cli fix rewrote ${name}.` : `kv-cli fix made no changes to ${name}.`;
+    const summary = changed ? `kov fix rewrote ${name}.` : `kov fix made no changes to ${name}.`;
     const text =
       left.length > 0
         ? `${summary} It left ${left.length === 1 ? "this" : `these ${left.length}`} for a person:\n${left.join("\n")}`
@@ -521,8 +521,8 @@ export class Controller implements vscode.Disposable {
     const buttons = changed ? ["Show diff", "Show output"] : ["Show output"];
     const pick = await this.ui.show({ kind: "info", modal: false, text, buttons });
     if (pick === "Show diff" && before) {
-      const left_ = this.previews.put(`${name} (before kv-cli fix)`, before.toString("utf8"));
-      await vscode.commands.executeCommand("vscode.diff", left_, uri, `${name}: before and after kv-cli fix`);
+      const left_ = this.previews.put(`${name} (before kov fix)`, before.toString("utf8"));
+      await vscode.commands.executeCommand("vscode.diff", left_, uri, `${name}: before and after kov fix`);
     } else if (pick === "Show output") {
       this.output.show(true);
     }
@@ -571,7 +571,7 @@ function toolErrorMessage(r: RunResult): string {
 }
 
 /**
- * Payload paths are relative to the folder holding the contract kv-cli used
+ * Payload paths are relative to the folder holding the contract kov used
  * (`run.contract_path`, relative to the working directory) or, with no
  * contract, to the folder it was asked to scan.
  */
@@ -595,13 +595,13 @@ function samePath(a: string, b: string): boolean {
 /**
  * A dbt model reads `analysis: sql`, or `partial` with `sql_not_parsed`. A
  * `.sql` file that reads `full`, or `partial` with `syntax_error`, was not a
- * model: kv-cli read it as Python, so its result says nothing about the SQL.
+ * model: kov read it as Python, so its result says nothing about the SQL.
  */
 function readAsPython(entry: FileResult, skipped: SkippedFile | undefined): boolean {
   return entry.analysis === "full" || (entry.analysis === "partial" && skipped?.reason === "syntax_error");
 }
 
-/** `manual:` lines from `kv-cli fix`, as kv-cli printed them. */
+/** `manual:` lines from `kov fix`, as kov printed them. */
 export function manualLines(output: string): string[] {
   return output
     .split(/\r?\n/)

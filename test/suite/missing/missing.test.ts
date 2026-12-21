@@ -3,16 +3,16 @@ import * as vscode from "vscode";
 import { COPY_PIP_BUTTON, OPEN_INSTALL_BUTTON, PIP_INSTALL } from "../../../src/controller";
 import { api, idle, invocations, statusReads, waitFor, wsUri } from "../helpers";
 
-// Launched with no kv-cli on PATH and kovallent.path unset.
-suite("Missing kv-cli", () => {
+// Launched with no kov on PATH and kovallent.path unset.
+suite("Missing kov", () => {
   test("a missing binary shows the install notification and runs nothing", async () => {
     const a = await api();
-    await waitFor("kv-cli to be reported missing", () => a.controller.binary.kind === "missing");
+    await waitFor("kov to be reported missing", () => a.controller.binary.kind === "missing");
 
     const doc = await vscode.workspace.openTextDocument(wsUri("deploy.py"));
     await vscode.window.showTextDocument(doc);
     a.controller.schedule(doc.uri, 0);
-    // Idle once the scheduled audit has run and found no kv-cli.
+    // Idle once the scheduled audit has run and found no kov.
     await idle(a);
 
     assert.deepStrictEqual(
@@ -20,15 +20,15 @@ suite("Missing kv-cli", () => {
       [
         [
           "warning",
-          "kv-cli was not found on PATH. The Kovallent extension runs your own kv-cli and never downloads one.",
+          "kov was not found on PATH. The Kovallent extension runs your own kov and never downloads one.",
           [COPY_PIP_BUTTON, OPEN_INSTALL_BUTTON],
         ],
       ],
       "exactly one notification, with both buttons",
     );
-    assert.deepStrictEqual(invocations(), [], "the fake kv-cli (not on PATH) never ran");
+    assert.deepStrictEqual(invocations(), [], "the fake kov (not on PATH) never ran");
     assert.deepStrictEqual(vscode.languages.getDiagnostics(doc.uri), []);
-    await statusReads(a, "$(warning) kv-cli: not found");
+    await statusReads(a, "$(warning) kov: not found");
 
     await vscode.env.clipboard.writeText("");
     a.ui.recorded[0].answer(COPY_PIP_BUTTON);

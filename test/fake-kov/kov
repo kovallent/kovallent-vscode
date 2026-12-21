@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// A stand-in for kv-cli in the extension's tests. It replays what real
-// kv-cli 0.14.0 printed on samples/ (test/fixtures/recorded, made by
+// A stand-in for kov in the extension's tests. It replays what real
+// kov 0.14.0 printed on samples/ (test/fixtures/recorded, made by
 // scripts/record-fixtures.mjs) and never analyses anything itself.
 //
 // Environment:
@@ -88,19 +88,19 @@ process.on("SIGTERM", () => {
 log({ event: "start" });
 
 if (args[0] === "--version") {
-  const version = scenario.version ? `kv-cli ${scenario.version}` : manifest.recordedWith;
+  const version = scenario.version ? `kov ${scenario.version}` : manifest.recordedWith;
   finish(version + "\n", "", 0);
 } else {
   const key = JSON.stringify(normalized);
   const allButFile = JSON.stringify(normalized.slice(0, -1));
-  // A tool error (exit 2) comes before kv-cli reads any file, so the
+  // A tool error (exit 2) comes before kov reads any file, so the
   // recording stands for every file named with the same options.
   const c =
     (scenario.replay && args[0] === "audit" ? manifest.cases.find((x) => x.name === scenario.replay) : undefined) ??
     manifest.cases.find((x) => JSON.stringify(x.args) === key) ??
     manifest.cases.find((x) => x.exitCode === 2 && JSON.stringify(x.args.slice(0, -1)) === allButFile);
   if (!c) {
-    finish("", `fake kv-cli: no recording for: ${normalized.join(" ")}\n`, 99);
+    finish("", `fake kov: no recording for: ${normalized.join(" ")}\n`, 99);
   } else {
     const stdout = fs.readFileSync(path.join(fixtures, c.stdout), "utf8");
     finish(stdout, c.stderr, c.exitCode, c.writes);
