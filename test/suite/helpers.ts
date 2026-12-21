@@ -61,7 +61,7 @@ export async function waitFor<T>(
   }
 }
 
-/** No audit waiting, running or detecting kv-cli. */
+/** No audit waiting, running or detecting kov. */
 export async function idle(a: TestApi): Promise<void> {
   await waitFor("the extension to go idle", () => a.controller.idle);
 }
@@ -78,7 +78,7 @@ export async function statusReads(a: TestApi, expected: string | undefined): Pro
  * Change a kovallent setting and return once the extension has reacted. The
  * extension's configuration listener was registered at activation, before
  * the one here, so when this one fires the extension has already scheduled
- * its audits or started finding kv-cli again; callers then wait for idle.
+ * its audits or started finding kov again; callers then wait for idle.
  * Setting a value it already has fires no event, so that returns at once.
  */
 export async function setSetting(
@@ -116,10 +116,10 @@ export async function show(rel: string): Promise<vscode.TextEditor> {
   return vscode.window.showTextDocument(doc);
 }
 
-/** Open a file and wait for its kv-cli result. */
+/** Open a file and wait for its kov result. */
 export async function audited(a: TestApi, rel: string): Promise<vscode.TextEditor> {
   const editor = await show(rel);
-  await waitFor(`a kv-cli result for ${rel}`, () => {
+  await waitFor(`a kov result for ${rel}`, () => {
     const s = a.controller.stateOf(editor.document.uri);
     return s && s.kind !== "auditing";
   });
@@ -145,7 +145,7 @@ export interface Invocation {
   time: number;
 }
 
-/** Every call the fake kv-cli received, in order. */
+/** Every call the fake kov received, in order. */
 export function invocations(): Invocation[] {
   const file = env("KV_FAKE_LOG");
   if (!fs.existsSync(file)) {
@@ -167,7 +167,7 @@ export function clearInvocations(): void {
 }
 
 /**
- * Change how the fake kv-cli answers. `holdUntil` makes every audit wait
+ * Change how the fake kov answers. `holdUntil` makes every audit wait
  * until that file exists before it answers, so a test decides when a run
  * finishes instead of racing a delay.
  */

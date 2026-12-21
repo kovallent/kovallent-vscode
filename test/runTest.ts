@@ -2,9 +2,9 @@
  * Launches VS Code three times, once per suite, each on a fresh copy of
  * samples/ with a fresh profile:
  *
- *   main       the fake kv-cli on PATH, workspace trusted
- *   missing    no kv-cli anywhere on PATH
- *   untrusted  the fake kv-cli on PATH, workspace trust on and the folder not
+ *   main       the fake kov on PATH, workspace trusted
+ *   missing    no kov anywhere on PATH
+ *   untrusted  the fake kov on PATH, workspace trust on and the folder not
  *              trusted, with a workspace-level kovallent.path pointing at a trap
  *
  * runTests() always passes --disable-workspace-trust, so VS Code is started
@@ -17,7 +17,7 @@ import * as path from "path";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
 
 const root = path.resolve(__dirname, "..", "..");
-const fakeDir = path.join(root, "test", "fake-kv-cli");
+const fakeDir = path.join(root, "test", "fake-kov");
 
 interface Suite {
   name: string;
@@ -33,28 +33,29 @@ const suites: Suite[] = [
     name: "untrusted",
     trusted: false,
     fakeOnPath: true,
-    workspaceSettings: { "kovallent.path": "./trap/kv-cli" },
+    workspaceSettings: { "kovallent.path": "./trap/kov" },
   },
 ];
 
-/** PATH with no directory that holds a kv-cli. */
-function pathWithoutKvCli(): string {
+/** PATH with no directory that holds a kov, or a kv-cli (its name before 0.18.0). */
+function pathWithoutKov(): string {
+  const exe = process.platform === "win32" ? ".exe" : "";
   return (process.env.PATH ?? "")
     .split(path.delimiter)
-    .filter((dir) => dir && !fs.existsSync(path.join(dir, process.platform === "win32" ? "kv-cli.exe" : "kv-cli")))
+    .filter((dir) => dir && !["kov", "kv-cli"].some((name) => fs.existsSync(path.join(dir, name + exe))))
     .join(path.delimiter);
 }
 
 /** Records that it ran, then behaves exactly like the fake. */
 function writeTrap(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
-  const trap = path.join(dir, "kv-cli");
+  const trap = path.join(dir, "kov");
   fs.writeFileSync(
     trap,
     `#!/usr/bin/env node
 "use strict";
 require("fs").appendFileSync(process.env.KV_TRAP_MARKER, process.argv.slice(2).join(" ") + "\\n");
-const r = require("child_process").spawnSync(${JSON.stringify(path.join(fakeDir, "kv-cli"))}, process.argv.slice(2), { stdio: "inherit" });
+const r = require("child_process").spawnSync(${JSON.stringify(path.join(fakeDir, "kov"))}, process.argv.slice(2), { stdio: "inherit" });
 process.exit(r.status ?? 1);
 `,
   );
@@ -120,14 +121,14 @@ async function main(): Promise<void> {
     if (suite.trusted) {
       args.push("--disable-workspace-trust");
     }
-    const basePath = pathWithoutKvCli();
+    const basePath = pathWithoutKov();
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       PATH: suite.fakeOnPath ? `${fakeDir}${path.delimiter}${basePath}` : basePath,
       KV_TEST_WORKSPACE: workspace,
       KV_TEST_SAMPLES: path.join(root, "samples"),
       KV_FAKE_DIR: fakeDir,
-      KV_FAKE_LOG: path.join(tmp, "kv-cli.log"),
+      KV_FAKE_LOG: path.join(tmp, "kov.log"),
       KV_FAKE_SCENARIO: path.join(tmp, "scenario.json"),
       KV_TRAP_MARKER: path.join(tmp, "trap-ran"),
     };

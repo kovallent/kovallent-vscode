@@ -100,12 +100,12 @@ suite("Fix", () => {
     assert.deepStrictEqual(previews, [recordedText("fix-dry-run.stdout").trimEnd() + "\n"], "the dry run's output, as printed");
     const confirm = a.ui.recorded.find((p) => p.modal);
     assert.ok(confirm);
-    assert.strictEqual(confirm.text, "Apply kv-cli fix to deploy.py?");
+    assert.strictEqual(confirm.text, "Apply kov fix to deploy.py?");
     assert.deepStrictEqual(confirm.buttons, [APPLY_FIX_BUTTON]);
-    assert.ok(confirm.detail?.includes(`kv-cli fix leaves these for a person:\n${MANUAL}`), confirm.detail);
+    assert.ok(confirm.detail?.includes(`kov fix leaves these for a person:\n${MANUAL}`), confirm.detail);
   });
 
-  test("fix saves a dirty file, previews, and only then lets kv-cli write it", async () => {
+  test("fix saves a dirty file, previews, and only then lets kov write it", async () => {
     const a = await api();
     const editor = await audited(a, "deploy.py");
     await editor.edit((e) => e.insert(new vscode.Position(0, 0), "# edited before fixing\n"));
@@ -126,7 +126,7 @@ suite("Fix", () => {
     );
     assert.strictEqual(calls[0].targetSha, sha1(edited), "the file was saved before the dry run");
 
-    // kv-cli wrote the file (the fake copies real kv-cli's output into place);
+    // kov wrote the file (the fake copies real kov's output into place);
     // VS Code reloads it from disk.
     const fixed = recordedText("deploy.fixed.py");
     await waitFor("VS Code to reload deploy.py from disk", () => editor.document.getText() === fixed);
@@ -134,7 +134,7 @@ suite("Fix", () => {
 
     const done = a.ui.recorded.find((p) => !p.modal && p.kind === "info");
     assert.ok(done);
-    assert.strictEqual(done.text, `kv-cli fix rewrote deploy.py. It left this for a person:\n${MANUAL}`);
+    assert.strictEqual(done.text, `kov fix rewrote deploy.py. It left this for a person:\n${MANUAL}`);
     await idle(a);
     assert.ok(
       starts().some((c) => c.args[0] === "audit" && c.args.includes("deploy.py")),

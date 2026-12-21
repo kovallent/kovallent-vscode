@@ -21,7 +21,7 @@ export interface Run {
 export type Logger = (line: string) => void;
 
 /**
- * Run kv-cli without a shell. Colour is turned off through the environment
+ * Run kov without a shell. Colour is turned off through the environment
  * rather than a flag, so the same call works on every supported release.
  */
 export function runKvCli(

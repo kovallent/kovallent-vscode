@@ -5,7 +5,7 @@ import { diagnosticCode, FIXABLE_CODES, SOURCE } from "./diagnostics";
 import { SHOW_FILE_PROBLEMS, SHOW_SETUP_PROBLEM, StatusBar } from "./statusBar";
 import { Ui } from "./ui";
 
-export const FIX_TITLE = "Apply kv-cli fix to this file";
+export const FIX_TITLE = "Apply kov fix to this file";
 
 /** Returned from activate() only under the extension test runner. */
 export interface TestApi {

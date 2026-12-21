@@ -7,7 +7,7 @@ import * as vscode from "vscode";
 export type PathSource = "user" | "workspace" | "workspaceFolder" | "none";
 
 export interface PathSetting {
-  /** The value in effect, or undefined to use `kv-cli` on PATH. */
+  /** The value in effect, or undefined to use `kov` on PATH. */
   value: string | undefined;
   source: PathSource;
   /** A workspace-level value set but ignored because the workspace is untrusted. */
@@ -47,14 +47,16 @@ export type Resolution =
   | { found: false; looked: string };
 
 /**
- * Turn the setting into an executable path: `kv-cli` on PATH when unset, a
+ * Turn the setting into an executable path: `kov` on PATH when unset (or,
+ * before 0.18.0, `kv-cli`), a
  * bare name on PATH, otherwise a file path (`~` and `${workspaceFolder}`
  * expanded, relative to the first workspace folder).
  */
 export function resolveBinary(value: string | undefined, env: NodeJS.ProcessEnv = process.env): Resolution {
   if (!value) {
-    const found = which("kv-cli", env);
-    return found ? { found: true, path: found } : { found: false, looked: "kv-cli on PATH" };
+    // kv-cli is the command's name before 0.18.0: an older install still runs.
+    const found = which("kov", env) ?? which("kv-cli", env);
+    return found ? { found: true, path: found } : { found: false, looked: "kov on PATH" };
   }
   const expanded = expand(value);
   if (!expanded.includes("/") && !expanded.includes("\\")) {

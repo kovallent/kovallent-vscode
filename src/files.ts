@@ -1,9 +1,9 @@
 import * as path from "path";
 
 /**
- * The kinds of file kv-cli scans, recognised by name the way kv-cli itself
+ * The kinds of file kov scans, recognised by name the way kov itself
  * recognises them (its default `scan.include`, plus dbt `.sql` models from
- * 0.14.0). kv-cli treats any other file it is handed as Python, so the
+ * 0.14.0). kov treats any other file it is handed as Python, so the
  * extension never hands it one.
  */
 export type FileClass = "python" | "notebook" | "config" | "sql";

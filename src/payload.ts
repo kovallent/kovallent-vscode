@@ -1,7 +1,7 @@
 /**
- * kv-cli's `--format json` payload, schema version 1, as documented in
- * kv-cli's `schema/findings.v1.json` and `docs/json-payload.md`. This is the
- * only interface the extension reads for findings: it never parses kv-cli's
+ * kov's `--format json` payload, schema version 1, as documented in
+ * kov's `schema/findings.v1.json` and `docs/json-payload.md`. This is the
+ * only interface the extension reads for findings: it never parses kov's
  * text output.
  */
 
@@ -79,7 +79,7 @@ export const SCHEMA_VERSION = 1;
 export class PayloadError extends Error {}
 
 /**
- * Parse and check stdout from `kv-cli audit --format json`. Throws a
+ * Parse and check stdout from `kov audit --format json`. Throws a
  * PayloadError when it is not a schema-version-1 payload with `run.files`.
  */
 export function parsePayload(stdout: string): Payload {
@@ -99,7 +99,7 @@ export function parsePayload(stdout: string): Payload {
     );
   }
   if (!Array.isArray(run.files)) {
-    throw new PayloadError("printed a payload with no `run.files` (that needs kv-cli 0.9.0 or later)");
+    throw new PayloadError("printed a payload with no `run.files` (that needs kov 0.9.0 or later)");
   }
   if (!Array.isArray(run.skipped)) {
     throw new PayloadError("printed a payload with no `run.skipped`");
@@ -121,7 +121,7 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-/** In scope and not report-only: what kv-cli calls "enforced". */
+/** In scope and not report-only: what kov calls "enforced". */
 export function enforcedCount(scope: Scope): number {
   return scope.functions_in_scope - scope.functions_report_only;
 }
